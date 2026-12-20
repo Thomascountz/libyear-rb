@@ -18,6 +18,8 @@ class TestJsonFormatter < Minitest::Test
         latest_version_release_date: Date.new(2021, 1, 1),
         version_distance: 3,
         libyear_in_days: 180,
+        outdated_since: Date.new(2020, 6, 1),
+        outdated_in_days: 200,
         is_direct: true
       ),
       LibyearRb::Result.new(
@@ -28,6 +30,8 @@ class TestJsonFormatter < Minitest::Test
         latest_version_release_date: Date.new(2021, 1, 1),
         version_distance: 8,
         libyear_in_days: 730,
+        outdated_since: Date.new(2020, 3, 1),
+        outdated_in_days: 500,
         is_direct: false
       )
     ]
@@ -45,6 +49,8 @@ class TestJsonFormatter < Minitest::Test
             "latest_version_release_date": "2021-01-01",
             "version_distance": 3,
             "libyear_in_days": 180,
+            "outdated_since": "2020-06-01",
+            "outdated_in_days": 200,
             "direct": true
           },
           {
@@ -55,12 +61,16 @@ class TestJsonFormatter < Minitest::Test
             "latest_version_release_date": "2021-01-01",
             "version_distance": 8,
             "libyear_in_days": 730,
+            "outdated_since": "2020-03-01",
+            "outdated_in_days": 500,
             "direct": false
           }
         ],
         "summary": {
           "libyears_behind": 2.49,
-          "total_releases_behind": 11
+          "total_releases_behind": 11,
+          "total_outdated_days": 700,
+          "total_outdated_years": 1.92
         }
       }
     JSON
@@ -79,6 +89,8 @@ class TestJsonFormatter < Minitest::Test
         latest_version_release_date: Date.new(2020, 1, 1),
         version_distance: 0,
         libyear_in_days: 0,
+        outdated_since: nil,
+        outdated_in_days: 0,
         is_direct: true
       )
     ]
@@ -103,6 +115,8 @@ class TestJsonFormatter < Minitest::Test
         latest_version_release_date: Date.new(2021, 1, 1),
         version_distance: 3,
         libyear_in_days: 200,
+        outdated_since: Date.new(2020, 2, 1),
+        outdated_in_days: 250,
         is_direct: true
       ),
       LibyearRb::Result.new(
@@ -113,6 +127,8 @@ class TestJsonFormatter < Minitest::Test
         latest_version_release_date: Date.new(2021, 1, 1),
         version_distance: 5,
         libyear_in_days: 500,
+        outdated_since: Date.new(2020, 3, 1),
+        outdated_in_days: 400,
         is_direct: false
       )
     ]
@@ -123,6 +139,8 @@ class TestJsonFormatter < Minitest::Test
     assert_equal ["direct-gem"], parsed["gems"].map { |g| g["name"] }
     assert_in_delta 1.92, parsed["summary"]["libyears_behind"], 0.01
     assert_equal 8, parsed["summary"]["total_releases_behind"]
+    assert_equal 650, parsed["summary"]["total_outdated_days"]
+    assert_in_delta 1.78, parsed["summary"]["total_outdated_years"], 0.01
   end
 
   def test_outputs_empty_collection_when_no_results
@@ -161,6 +179,8 @@ class TestJsonFormatter < Minitest::Test
     assert_nil gem["latest_version"]
     assert_nil gem["latest_version_release_date"]
     assert_nil gem["libyear_in_days"]
+    assert_nil gem["outdated_since"]
+    assert_nil gem["outdated_in_days"]
     assert_equal 5, gem["version_distance"]
   end
 end

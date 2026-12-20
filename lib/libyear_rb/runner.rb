@@ -74,7 +74,7 @@ module LibyearRb
         return nil
       end
 
-      DependencyAnalyzer.freshness(spec, filtered)
+      DependencyAnalyzer.freshness(spec, filtered, as_of: as_of)
     rescue => e
       LibyearRb.logger.error("Error processing #{spec.name}: #{e.message}")
       nil

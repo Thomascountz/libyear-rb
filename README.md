@@ -40,13 +40,15 @@ libyear-rb path/to/Gemfile.lock # Uses specified lockfile
 ```
 
 ```
-Gem                  Current Current Date Latest   Latest Date Versions Days Years
-.................... ....... ............ ........ ........... ........ .... .....
-addressable          2.8.7   2024-06-21   2.8.8    2025-11-25         1  522  1.43
-bigdecimal           3.3.1   2025-10-09   4.0.1    2025-12-17         4   69  0.19
-rails                7.0.0   2021-12-15   7.2.0    2024-08-10        15  968  2.65
-System is 4.27 libyears behind
-Total releases behind: 20
+               ------ Current ------    ------ Latest -------                ---- Outdated -----
+        Gem    Version          Date    Version          Date    Libyears         Since    Years
+........... .......... ............. .......... ............. ........... ............. ........
+   parallel     1.28.0    2026-04-02      2.3.0    2026-10-03        0.50    2026-04-03     0.72
+        rbs      4.1.3    2026-08-10      4.3.0    2026-12-11        0.34    2026-08-23     0.33
+        drb      2.2.3    2025-05-21      2.3.0    2026-12-08        1.55    2026-12-08     0.03
+System is 2.39 libyears behind
+Total releases behind: 8
+Total time outdated: 1.07 years
 ```
 
 Options:
@@ -54,7 +56,7 @@ Options:
 ```
 --as-of DATE        Only consider versions released before DATE (YYYY-MM-DD)
 --format FORMATTER  Choose an output formatter (plaintext, json) (default: plaintext)
---sort SPEC         Sort by comma-separated columns (default: libyear,name)
+--sort SPEC         Sort by comma-separated columns (default: outdated,name)
 --[no-]indirect     Include indirect dependencies in output (on by default)
 --verbose           Run with logs
 --help              Show help
@@ -64,13 +66,39 @@ Options:
 #### Sorting
 
 The `--sort` flag accepts a comma-separated list of columns. Each column has a
-fixed direction: `name` is ascending, while `latest-date`, `versions`, and
-`libyear` are descending. Later columns are used to break ties.
+fixed direction: `name` is ascending, while `latest-date`, `versions`,
+`libyear`, and `outdated` are descending. Later columns are used to break ties.
+The default is `outdated,name`.
 
 ```bash
 libyear-rb --sort versions,name   # most releases behind first, then by name
 libyear-rb --sort libyear         # most libyears behind first
 ```
+
+#### Outdated since
+
+Libyear, the "version release date" metric from Cox et al., measures the gap
+between the release dates of the locked and latest versions. As the paper
+itself notes, this heavily penalizes mature dependencies that release a new
+version after a long period of inactivity: if you lock `1.0.0` from ten years
+ago and `1.0.1` came out yesterday, you are ten libyears behind but have only
+been outdated for a day.
+
+To help prioritize upgrades, the plaintext table therefore also lists how
+long each dependency has been outdated, under the "Outdated" heading. "Since"
+is the release date of the earliest version newer than the locked one, and
+"Years" shows how much time has passed since then (up to today, or up to
+`--as-of` if given). By default, dependencies that have had pending
+upgrades for the longest are listed first.
+
+The summary still leads with libyear, the standard metric. The "Total time
+outdated" line adds up the outdated time of every dependency, which works as
+an extra health metric for the project: it grows for as long as upgrades are
+left pending, and shrinks as you upgrade.
+
+Each row also shows the gem's own libyears, so the headline total can be
+traced back to individual gems. Per-gem versions-behind numbers are available
+in the JSON output (`version_distance`).
 
 #### Formatters
 

@@ -13,13 +13,14 @@ module LibyearRb
   end
 
   module Sorter
-    DEFAULT_SPEC = "libyear,name"
+    DEFAULT_SPEC = "outdated,name"
 
     COLUMNS = {
       "name" => SortColumn.new(field: :name, direction: :asc),
       "latest-date" => SortColumn.new(field: :latest_version_release_date, direction: :desc),
       "versions" => SortColumn.new(field: :version_distance, direction: :desc),
-      "libyear" => SortColumn.new(field: :libyear_in_days, direction: :desc)
+      "libyear" => SortColumn.new(field: :libyear_in_days, direction: :desc),
+      "outdated" => SortColumn.new(field: :outdated_in_days, direction: :desc)
     }.freeze
 
     InvalidSpec = Class.new(ArgumentError)

@@ -25,6 +25,12 @@ class TestSorter < Minitest::Test
     assert_includes error.message, "bogus"
   end
 
+  def test_default_spec_sorts_by_outdated_then_name
+    sorters = LibyearRb::Sorter.parse(LibyearRb::Sorter::DEFAULT_SPEC)
+
+    assert_equal [:outdated_in_days, :name], sorters.map(&:field)
+  end
+
   def test_sort_by_libyear_descending
     sorters = LibyearRb::Sorter.parse("libyear")
     results = [result(name: "a", libyear: 100), result(name: "b", libyear: 500), result(name: "c", libyear: 200)]
@@ -61,9 +67,18 @@ class TestSorter < Minitest::Test
     assert_equal ["b", "c", "a"], sorted.map(&:name)
   end
 
+  def test_sort_by_outdated_descending
+    sorters = LibyearRb::Sorter.parse("outdated")
+    results = [result(name: "a", outdated: 1), result(name: "b", outdated: 700), result(name: "c", outdated: 30)]
+
+    sorted = LibyearRb::Sorter.sort(results, sorters)
+
+    assert_equal ["b", "c", "a"], sorted.map(&:name)
+  end
+
   private
 
-  def result(name:, libyear: 0, version_distance: 0)
+  def result(name:, libyear: 0, version_distance: 0, outdated: 0)
     LibyearRb::Result.new(
       name: name,
       current_version: "1.0.0",
@@ -72,6 +87,7 @@ class TestSorter < Minitest::Test
       latest_version_release_date: Date.new(2021, 1, 1),
       version_distance: version_distance,
       libyear_in_days: libyear,
+      outdated_in_days: outdated,
       is_direct: true
     )
   end

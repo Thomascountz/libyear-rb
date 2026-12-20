@@ -17,6 +17,8 @@ class TestPlaintextFormatter < Minitest::Test
         latest_version_release_date: Date.new(2023, 10, 5),
         version_distance: 12,
         libyear_in_days: 1511,
+        outdated_since: Date.new(2019, 9, 1),
+        outdated_in_days: 1690,
         is_direct: true
       )
     ]
@@ -24,11 +26,13 @@ class TestPlaintextFormatter < Minitest::Test
     formatter.generate(results)
 
     expected = <<~OUTPUT
-           Gem    Current    Current Date    Latest    Latest Date    Versions    Days    Years
-      ........ .......... ............... ......... .............. ........... ....... ........
-         rails      6.0.0      2019-08-16     7.1.0     2023-10-05          12    1511     4.14
+                  ------ Current ------    ------ Latest -------                ---- Outdated -----
+           Gem    Version          Date    Version          Date    Libyears         Since    Years
+      ........ .......... ............. .......... ............. ........... ............. ........
+         rails      6.0.0    2019-08-16      7.1.0    2023-10-05        4.14    2019-09-01     4.63
       System is 4.14 libyears behind
       Total releases behind: 12
+      Total time outdated: 4.63 years
     OUTPUT
     assert_equal expected, output.string
   end
@@ -45,6 +49,8 @@ class TestPlaintextFormatter < Minitest::Test
         latest_version_release_date: Date.new(2021, 1, 1),
         version_distance: 3,
         libyear_in_days: 180,
+        outdated_since: Date.new(2020, 6, 1),
+        outdated_in_days: 200,
         is_direct: true
       ),
       LibyearRb::Result.new(
@@ -55,6 +61,8 @@ class TestPlaintextFormatter < Minitest::Test
         latest_version_release_date: Date.new(2021, 1, 1),
         version_distance: 8,
         libyear_in_days: 730,
+        outdated_since: Date.new(2020, 3, 1),
+        outdated_in_days: 500,
         is_direct: true
       )
     ]
@@ -62,12 +70,14 @@ class TestPlaintextFormatter < Minitest::Test
     formatter.generate(results)
 
     expected = <<~OUTPUT
-                  Gem    Current    Current Date    Latest    Latest Date    Versions    Days    Years
-      ............... .......... ............... ......... .............. ........... ....... ........
-             zeitwerk      2.5.0      2020-01-01     2.6.0     2021-01-01           3     180     0.49
-         activerecord      6.0.0      2020-01-01     7.0.0     2021-01-01           8     730     2.00
+                         ------ Current ------    ------ Latest -------                ---- Outdated -----
+                  Gem    Version          Date    Version          Date    Libyears         Since    Years
+      ............... .......... ............. .......... ............. ........... ............. ........
+             zeitwerk      2.5.0    2020-01-01      2.6.0    2021-01-01        0.49    2020-06-01     0.55
+         activerecord      6.0.0    2020-01-01      7.0.0    2021-01-01        2.00    2020-03-01     1.37
       System is 2.49 libyears behind
       Total releases behind: 11
+      Total time outdated: 1.92 years
     OUTPUT
     assert_equal expected, output.string
   end
@@ -84,6 +94,8 @@ class TestPlaintextFormatter < Minitest::Test
         latest_version_release_date: Date.new(2021, 1, 1),
         version_distance: 5,
         libyear_in_days: 365,
+        outdated_since: Date.new(2020, 2, 1),
+        outdated_in_days: 300,
         is_direct: true
       ),
       LibyearRb::Result.new(
@@ -94,6 +106,8 @@ class TestPlaintextFormatter < Minitest::Test
         latest_version_release_date: Date.new(2020, 1, 1),
         version_distance: 0,
         libyear_in_days: 0,
+        outdated_since: nil,
+        outdated_in_days: 0,
         is_direct: true
       )
     ]
@@ -116,6 +130,8 @@ class TestPlaintextFormatter < Minitest::Test
         latest_version_release_date: Date.new(2021, 1, 1),
         version_distance: 3,
         libyear_in_days: 200,
+        outdated_since: Date.new(2020, 2, 1),
+        outdated_in_days: 250,
         is_direct: true
       ),
       LibyearRb::Result.new(
@@ -126,6 +142,8 @@ class TestPlaintextFormatter < Minitest::Test
         latest_version_release_date: Date.new(2021, 1, 1),
         version_distance: 5,
         libyear_in_days: 500,
+        outdated_since: Date.new(2020, 3, 1),
+        outdated_in_days: 400,
         is_direct: false
       )
     ]
@@ -133,11 +151,13 @@ class TestPlaintextFormatter < Minitest::Test
     formatter.generate(results)
 
     expected = <<~OUTPUT
-                Gem    Current    Current Date    Latest    Latest Date    Versions    Days    Years
-      ............. .......... ............... ......... .............. ........... ....... ........
-         direct-gem      1.0.0      2020-01-01     2.0.0     2021-01-01           3     200     0.55
+                       ------ Current ------    ------ Latest -------                ---- Outdated -----
+                Gem    Version          Date    Version          Date    Libyears         Since    Years
+      ............. .......... ............. .......... ............. ........... ............. ........
+         direct-gem      1.0.0    2020-01-01      2.0.0    2021-01-01        0.55    2020-02-01     0.68
       System is 1.92 libyears behind
       Total releases behind: 8
+      Total time outdated: 1.78 years
     OUTPUT
     assert_equal expected, output.string
   end
@@ -170,11 +190,13 @@ class TestPlaintextFormatter < Minitest::Test
     formatter.generate(results)
 
     expected = <<~OUTPUT
-                 Gem    Current    Current Date     Latest    Latest Date    Versions       Days      Years
-      .............. .......... ............... .......... .............. ........... .......... ..........
-         mystery-gem      1.0.0      2020-01-01    Unknown        Unknown           5    Unknown    Unknown
+                        ------ Current ------    ----- Latest -----                ---- Outdated ----
+                 Gem    Version          Date    Version       Date    Libyears      Since      Years
+      .............. .......... ............. .......... .......... ........... .......... ..........
+         mystery-gem      1.0.0    2020-01-01    Unknown    Unknown     Unknown    Unknown    Unknown
       System is 0.00 libyears behind
       Total releases behind: 5
+      Total time outdated: 0.00 years
     OUTPUT
     assert_equal expected, output.string
   end

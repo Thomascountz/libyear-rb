@@ -21,6 +21,12 @@ module LibyearRb
     :latest_version_release_date,
     :version_distance,
     :is_direct,
-    :libyear_in_days
-  )
+    :libyear_in_days,
+    :outdated_since,
+    :outdated_in_days
+  ) do
+    def initialize(outdated_since: nil, outdated_in_days: nil, **)
+      super
+    end
+  end
 end
