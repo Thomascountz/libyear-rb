@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Added an "outdated since" metric: how long a newer version than the locked one has been available. It is exposed as the `outdated_since` / `outdated_in_days` JSON fields and an `outdated` sort column.
+- The plaintext table has a new layout: a two-row header groups the version and date columns under "Current" and "Latest", and the new "Since" and "Years" columns under "Outdated". The "Versions", "Days" and "Years" columns are replaced by a single "Libyears" column. The JSON output is unchanged apart from the new fields.
+- The default sort is now `outdated,name` (was `libyear,name`).
+- Added a "Total time outdated" summary line, and `total_outdated_days` / `total_outdated_years` to the JSON summary.
 - When calculating the "versions behind" numbers, we now count all the platform specific versions of the same release as just _one_ version, not one version per platform.
 
 ## [0.4.0] - 2026-11-06

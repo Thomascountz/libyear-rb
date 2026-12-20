@@ -153,6 +153,75 @@ class TestDependencyAnalyzer < Minitest::Test
     assert_equal 730, result.libyear_in_days
   end
 
+  def test_outdated_since_is_release_date_of_first_newer_version
+    # The motivating case: 1.0.0 is ten years old, but 1.0.1 was only
+    # released yesterday. Libyear is ~10 years; outdated is 1 day.
+    spec = LibyearRb::Spec.new(name: "x", version: "1.0.0", direct: true)
+    versions_metadata = [
+      LibyearRb::GemVersion.new(name: "x", number: Gem::Version.new("1.0.1"), created_at: Date.new(2026, 12, 19), prerelease?: false),
+      LibyearRb::GemVersion.new(name: "x", number: Gem::Version.new("1.0.0"), created_at: Date.new(2016, 12, 19), prerelease?: false)
+    ]
+
+    result = LibyearRb::DependencyAnalyzer.freshness(spec, versions_metadata, as_of: Date.new(2026, 12, 20))
+
+    assert_equal 3652, result.libyear_in_days
+    assert_equal Date.new(2026, 12, 19), result.outdated_since
+    assert_equal 1, result.outdated_in_days
+  end
+
+  def test_outdated_since_uses_earliest_newer_release_when_backports_exist
+    # 6.0.1 is a backport released after 6.1.0, so the first opportunity to
+    # upgrade from 6.0.0 was the 6.1.0 release.
+    spec = LibyearRb::Spec.new(name: "rails", version: "6.0.0", direct: true)
+    versions_metadata = [
+      LibyearRb::GemVersion.new(name: "rails", number: Gem::Version.new("6.1.0"), created_at: Date.new(2022, 1, 1), prerelease?: false),
+      LibyearRb::GemVersion.new(name: "rails", number: Gem::Version.new("6.0.1"), created_at: Date.new(2022, 6, 1), prerelease?: false),
+      LibyearRb::GemVersion.new(name: "rails", number: Gem::Version.new("6.0.0"), created_at: Date.new(2021, 1, 1), prerelease?: false)
+    ]
+
+    result = LibyearRb::DependencyAnalyzer.freshness(spec, versions_metadata, as_of: Date.new(2023, 1, 1))
+
+    assert_equal Date.new(2022, 1, 1), result.outdated_since
+    assert_equal 365, result.outdated_in_days
+  end
+
+  def test_outdated_ignores_prereleases_for_stable_current_version
+    spec = LibyearRb::Spec.new(name: "rails", version: "6.1.0", direct: true)
+    versions_metadata = [
+      LibyearRb::GemVersion.new(name: "rails", number: Gem::Version.new("7.0.0.rc1"), created_at: Date.new(2023, 2, 1), prerelease?: true),
+      LibyearRb::GemVersion.new(name: "rails", number: Gem::Version.new("6.1.0"), created_at: Date.new(2022, 1, 1), prerelease?: false)
+    ]
+
+    result = LibyearRb::DependencyAnalyzer.freshness(spec, versions_metadata, as_of: Date.new(2023, 3, 1))
+
+    assert_nil result.outdated_since
+    assert_equal 0, result.outdated_in_days
+  end
+
+  def test_outdated_is_zero_when_up_to_date
+    spec = LibyearRb::Spec.new(name: "rails", version: "7.0.0", direct: true)
+    versions_metadata = [
+      LibyearRb::GemVersion.new(name: "rails", number: Gem::Version.new("7.0.0"), created_at: Date.new(2023, 1, 1), prerelease?: false)
+    ]
+
+    result = LibyearRb::DependencyAnalyzer.freshness(spec, versions_metadata)
+
+    assert_nil result.outdated_since
+    assert_equal 0, result.outdated_in_days
+  end
+
+  def test_outdated_defaults_to_measuring_against_today
+    spec = LibyearRb::Spec.new(name: "x", version: "1.0", direct: true)
+    versions_metadata = [
+      LibyearRb::GemVersion.new(name: "x", number: Gem::Version.new("2.0"), created_at: Date.today - 10, prerelease?: false),
+      LibyearRb::GemVersion.new(name: "x", number: Gem::Version.new("1.0"), created_at: Date.new(2022, 1, 1), prerelease?: false)
+    ]
+
+    result = LibyearRb::DependencyAnalyzer.freshness(spec, versions_metadata)
+
+    assert_equal 10, result.outdated_in_days
+  end
+
   def test_is_direct_defaults_to_true
     versions_metadata = [
       LibyearRb::GemVersion.new(name: "x", number: Gem::Version.new("2.0"), created_at: Date.today, prerelease?: false),
